@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>ระบบบันทึกการจับกุม</title>
 <meta name="apple-mobile-web-app-title" content="บันทึกจับกุม">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
@@ -322,6 +322,9 @@ html::before,html::after{content:"";position:fixed;left:0;right:0;pointer-events
 html::before{top:0;height:env(safe-area-inset-top,0px);z-index:40}
 html::after{bottom:0;height:env(safe-area-inset-bottom,0px);z-index:19}
 @media print{html::before,html::after{display:none}}
+html:has(.login){background:#070c18}
+.login{min-height:100vh}
+.lg-bar{top:env(safe-area-inset-top,0px)}
 </style>
 </head>
 <body>
