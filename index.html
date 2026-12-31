@@ -6,6 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d1424">
+<meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>ระบบบันทึกการจับกุม</title>
 <meta name="apple-mobile-web-app-title" content="บันทึกจับกุม">
@@ -322,6 +323,8 @@ html::before,html::after{content:"";position:fixed;left:0;right:0;pointer-events
 html::before{top:0;height:env(safe-area-inset-top,0px);z-index:40}
 html::after{bottom:0;height:env(safe-area-inset-bottom,0px);z-index:19}
 @media print{html::before,html::after{display:none}}
+html{color-scheme:dark}
+body{color-scheme:light}
 html:has(.login){background:#070c18}
 .login{min-height:100vh}
 .lg-bar{top:env(safe-area-inset-top,0px)}
@@ -2718,7 +2721,7 @@ function showLogin() {
     <p class="lg-reg">ยังไม่มีบัญชี? <button class="lg-regbtn" type="button" data-reg="1">สมัครสมาชิก</button></p>
     </form>
     <p class="lg-foot">การเข้าใช้งานถูกจำกัดสิทธิ์ตามบัญชีผู้ใช้</p>
-    </div></div><div class="lg-sig" aria-hidden="true">Credit by SARUNKORN K.</div>`;
+    </div></div><div class="lg-sig" aria-hidden="true">Credit by SARUNKORN K. · iPad v7</div>`;
   d.querySelector('[data-reg]').addEventListener('click', registerMember);
   setTimeout(() => { const u = d.querySelector('[name=u]'); u && u.focus({ preventScroll: true }); }, 50);
   d.querySelector('form').addEventListener('submit', e => {
