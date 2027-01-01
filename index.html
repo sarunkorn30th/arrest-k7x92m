@@ -321,7 +321,7 @@ html{background:var(--ink,#0d1424)}
 body{min-height:100vh;min-height:100dvh;background:var(--bg)}
 html::before,html::after{content:"";position:fixed;left:0;right:0;pointer-events:none;background:var(--ink,#0d1424)}
 html::before{top:0;height:env(safe-area-inset-top,0px);z-index:40}
-html::after{bottom:0;height:env(safe-area-inset-bottom,0px);z-index:19}
+.actions{padding-bottom:max(7px,env(safe-area-inset-bottom))}
 @media print{html::before,html::after{display:none}}
 html{color-scheme:dark}
 body{color-scheme:light}
@@ -2816,7 +2816,7 @@ function showLogin() {
     <p class="lg-reg">ยังไม่มีบัญชี? <button class="lg-regbtn" type="button" data-reg="1">สมัครสมาชิก</button></p>
     </form>
     <p class="lg-foot">การเข้าใช้งานถูกจำกัดสิทธิ์ตามบัญชีผู้ใช้</p>
-    </div></div><div class="lg-sig" aria-hidden="true">Credit by SARUNKORN K. · iPad v8</div>`;
+    </div></div><div class="lg-sig" aria-hidden="true">Credit by SARUNKORN K. · iPad v9</div>`;
   d.querySelector('[data-reg]').addEventListener('click', registerMember);
   setTimeout(() => { const u = d.querySelector('[name=u]'); u && u.focus({ preventScroll: true }); }, 50);
   d.querySelector('form').addEventListener('submit', e => {
