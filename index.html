@@ -310,6 +310,7 @@ main.wide{padding-bottom:120px}
 
 .chgrp{border:1.5px solid var(--gold,#c9a24a);border-radius:12px;padding:10px 12px;margin:10px 0;background:rgba(201,162,74,.06)}.chgrp h4{margin:0 0 6px;font-size:15px;color:var(--navy,#1b2a4a)}.chgrp h4 small{font-weight:400;color:#7b8294;margin-left:6px}.chgrp .people{margin:0}
 #alcview{max-height:62vh;overflow:auto;-webkit-overflow-scrolling:touch}#alcview img{display:block;width:100%;height:auto;border:1px solid #cfc8b8;margin:0 0 8px;background:#fff}
+.foldbtn{flex:none;width:30px;height:30px;margin-right:8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:#3b4f86;font:700 16px/1 sans-serif;cursor:pointer;padding:0;order:-1}.foldbtn:hover{background:#eef1fa}.card.fold>*:not(.head):not(h3){display:none}.card.fold>.head{margin-bottom:0}.card.fold{padding-top:10px;padding-bottom:10px}.card>.head h3,.card>h3{margin-top:0;margin-bottom:0}
 
 /* ---- iPad / touch ---- */
 html{-webkit-tap-highlight-color:transparent}
@@ -319,10 +320,9 @@ button,.btn,nav button,summary,label,select,a{touch-action:manipulation;-webkit-
 body{overscroll-behavior-y:none}
 html{background:var(--ink,#0d1424)}
 body{min-height:100vh;min-height:100dvh;background:var(--bg)}
-html::before,html::after{content:"";position:fixed;left:0;right:0;pointer-events:none;background:var(--ink,#0d1424)}
-html::before{top:0;height:env(safe-area-inset-top,0px);z-index:40}
+html::before{content:"";position:fixed;left:0;right:0;pointer-events:none;background:var(--ink,#0d1424);top:0;height:env(safe-area-inset-top,0px);z-index:40}
+@media print{html::before{display:none}}
 .actions{padding-bottom:max(7px,env(safe-area-inset-bottom))}
-@media print{html::before,html::after{display:none}}
 html{color-scheme:dark}
 body{color-scheme:light}
 html:has(.login){background:#070c18}
@@ -458,6 +458,7 @@ function commonFields() {
     F('ผู้บันทึก', 'officer', 'อำนวยการและชุดจับกุม', { w: 50 }),
     F('ชื่อผู้ถูกจับ', 'name', 'ผู้ถูกจับ', { w: 50 }),
     F('อายุ', 'number', 'ผู้ถูกจับ', { w: 10 }),
+    F('สัญชาติ', 'text', 'ผู้ถูกจับ', { d: 'ไทย', w: 25 }),
     F('ที่อยู่', 'text', 'ผู้ถูกจับ', { w: 90 }),
     F('เลขประจำตัวประชาชน', 'idcard', 'ผู้ถูกจับ', { w: 45 }),
     F('เหตุในการจับ', 'select', 'เหตุจับและสิทธิ', { o: OPT_REASON.slice(), d: OPT_REASON[1] }),
@@ -487,7 +488,7 @@ function headBlocks(tail = '') {
     row('สถานที่จับกุม', '{{สถานที่จับกุม}}', { before: 2.2 }),
     J('**โดยการอำนวยการของ** {{อำนวยการโดย}}', { before: 2.2 }),
     J('**เจ้าพนักงานตำรวจ {{หน่วยงาน}} นำโดย** {{ชุดจับกุม}}', { before: 2 }),
-    J('__**ได้ร่วมจับกุมตัว**__ {{ชื่อผู้ถูกจับ}} อายุ {{อายุ}} ปี ที่อยู่ {{ที่อยู่}} หมายเลขประจำตัวประชาชน  {{เลขประจำตัวประชาชน}}' + tail, { before: 2.35 })
+    J('__**ได้ร่วมจับกุมตัว**__ {{ชื่อผู้ถูกจับ}} อายุ {{อายุ}} ปี สัญชาติ {{สัญชาติ}} ที่อยู่ {{ที่อยู่}} หมายเลขประจำตัวประชาชน  {{เลขประจำตัวประชาชน}}' + tail, { before: 2.35 })
   ];
 }
 function reasonBlocks(charge) {
@@ -801,13 +802,12 @@ function defaultTemplates() {
   const alien = {
     id: 'tpl-alien', name: 'บันทึกจับกุม ต่างด้าว', page: pageSettings(), floats: headFloats(),
     fields: [
-      ...commonFields(),
-      F('สัญชาติ', 'text', 'ผู้ถูกจับ', { w: 25 }),
+      ...commonFields().map(f => f.n === 'สัญชาติ' ? { ...f, d: '' } : f),
       F('ข้อหา', 'multi', 'ข้อหา', { o: ALIEN_CHARGES.slice(), d: ALIEN_CHARGES[0], h: 'ติ๊กได้มากกว่า 1 ข้อ' }),
       ...tailFields()
     ],
     blocks: [
-      ...headBlocks(' สัญชาติ {{สัญชาติ}}'),
+      ...headBlocks(),
       ...reasonBlocks('{{ข้อหา}}').flatMap(b => b.text === '“{{ข้อหา}}”' ? alienChargeBlocks(b) : [b]),
       { type: 'break' },
       J('__**พฤติการณ์กล่าวคือ**__ ก่อนเกิดเหตุเจ้าหน้าที่ตำรวจชุดจับกุมได้ออกตั้งจุดตรวจ{{สถานที่จับกุม}} ขณะตั้งจุดตรวจได้มี{{ประเภทรถ}} ยี่ห้อ {{ยี่ห้อรถ}} สี{{สีรถ}} [[ถ้า:ป้ายทะเบียน=ไม่ติดแผ่นป้ายทะเบียน]]ไม่ติดแผ่นป้ายทะเบียน[[จบ]][[ถ้าไม่:ป้ายทะเบียน=ไม่ติดแผ่นป้ายทะเบียน]]หมายเลขทะเบียน {{ทะเบียนรถ}} {{จังหวัดทะเบียน}}[[จบ]] ขับมายังที่ตั้งจุดตรวจ เจ้าหน้าที่ชุดจับกุมจึงได้เรียกตรวจสอบพบ{{ชื่อผู้ถูกจับ}}(ทราบชื่อภายหลัง) มีท่าทีลุกลี้ลุกลนเมื่อเห็นเจ้าหน้าที่ชุดจับกุม เจ้าหน้าที่ชุดจับกุมจึงสอบถามปรากฏว่าเป็นบุคคลสัญชาติ{{สัญชาติ}} จึงได้สอบถามเอกสารเดินทางเข้ามาในประเทศ {{ชื่อผู้ถูกจับ}} ไม่มีเอกสารแสดงต่อเจ้าหน้าที่ และไม่สามารถหามาแสดงต่อเจ้าหน้าที่ได้ เจ้าหน้าที่ชุดจับกุมจึงได้เชิญตัวมายัง {{หน่วยงาน}} และได้แจ้งข้อกล่าวหา {{ข้อหา}} และแจ้งสิทธิให้ทราบ {{ชื่อผู้ถูกจับ}} รับทราบข้อกล่าวหาและสิทธิตามกฎหมายที่เจ้าพนักงานผู้จับแจ้งให้ทราบดีแล้ว'),
@@ -1023,6 +1023,19 @@ function upgradeDB(db) {
     const fx = t => { if (t && !t.addon && Array.isArray(t.blocks) && (t.fields || []).some(f => f.n === 'ข้อหา')) t.blocks.forEach(b => { if (b && typeof b.text === 'string') b.text = b.text.replace(RX, '$1 {{ข้อหา}}'); }); };
     db.templates.forEach(fx); (db.records || []).forEach(r => r && fx(r.tpl)); if (db.draft) fx(db.draft.tpl);
     db.chgTxtRev = 1;
+  }
+  if (!(db.natRev >= 1)) { // เพิ่มช่อง “สัญชาติ” ในส่วนผู้ถูกจับ (ก่อนที่อยู่) ทุกบันทึก
+    const OLDH = 'อายุ {{อายุ}} ปี ที่อยู่ {{ที่อยู่}}';
+    const fx = (t, v) => {
+      if (!t || t.addon || !Array.isArray(t.fields) || !t.fields.some(f => f.n === 'ที่อยู่')) return;
+      let nf = t.fields.find(f => f.n === 'สัญชาติ');
+      if (nf) t.fields.splice(t.fields.indexOf(nf), 1); else nf = F('สัญชาติ', 'text', 'ผู้ถูกจับ', { d: t.id === 'tpl-alien' ? '' : 'ไทย', w: 25 });
+      t.fields.splice(t.fields.findIndex(f => f.n === 'ที่อยู่'), 0, nf);
+      (t.blocks || []).forEach(b => { if (b && typeof b.text === 'string' && b.text.includes(OLDH)) b.text = b.text.replace(/\s+สัญชาติ \{\{สัญชาติ\}\}\s*$/, '').replace(OLDH, 'อายุ {{อายุ}} ปี สัญชาติ {{สัญชาติ}} ที่อยู่ {{ที่อยู่}}'); });
+      if (v && typeof v === 'object' && !('สัญชาติ' in v)) v['สัญชาติ'] = 'ไทย';
+    };
+    db.templates.forEach(t => fx(t)); (db.records || []).forEach(r => r && fx(r.tpl, r.values)); if (db.draft) fx(db.draft.tpl, db.draft.values);
+    db.natRev = 1;
   }
   if (!(db.hdrRev >= 1)) { // เอาเลขที่เอกสารมุมขวาบน (ป.จ.ว./เวลา/คดีอาญาที่/ยึดทรัพย์ลำดับที่) ออก
     const HN = ['เลข ป.จ.ว.', 'เวลา ป.จ.ว.', 'คดีอาญาที่', 'ยึดทรัพย์ลำดับที่'], hit = x => typeof x.text === 'string' && HN.some(n => x.text.includes('{{' + n + '}}'));
@@ -1911,6 +1924,9 @@ function chipHTML(tok) {
   const t = ED.tpl(), vals = ED.values();
   if (tok.startsWith('{{')) {
     const name = tok.slice(2, -2).trim(), f = t.fields.find(f => f.n === name), g = ED.unit().find(u => u.k === name);
+    const dm = /^เครื่องวัดปริมาณแอลกอฮอล์#(ชื่อ|รุ่น|หมายเลข)$/.exec(name);
+    if (dm) { const lab = { 'ชื่อ': 'ชื่อเครื่องวัด', 'รุ่น': 'รุ่นเครื่องวัด', 'หมายเลข': 'หมายเลขเครื่องวัด' }[dm[1]], pv = String(vals['เครื่องวัดปริมาณแอลกอฮอล์'] || '').split(' | ')[['ชื่อ', 'รุ่น', 'หมายเลข'].indexOf(dm[1])];
+      return `<span class="chip" contenteditable="false" data-tok="${esc(tok)}" title="ช่องกรอก: เครื่องวัดปริมาณแอลกอฮอล์ (${dm[1]}) — ดึงจากเครื่องที่เลือกในบันทึก">${esc((ED.kind === 'draft' && pv) || lab)}</span>`; }
     if (!f && !g) return esc(tok);
     const v = ED.kind === 'draft' ? (f ? formatValue(f, vals[name], t.page.thai) : g.v) : '';
     return `<span class="chip" contenteditable="false" data-tok="${esc(tok)}" title="ช่องกรอก: ${esc(name)}">${esc(v || name)}</span>`;
@@ -2816,7 +2832,7 @@ function showLogin() {
     <p class="lg-reg">ยังไม่มีบัญชี? <button class="lg-regbtn" type="button" data-reg="1">สมัครสมาชิก</button></p>
     </form>
     <p class="lg-foot">การเข้าใช้งานถูกจำกัดสิทธิ์ตามบัญชีผู้ใช้</p>
-    </div></div><div class="lg-sig" aria-hidden="true">Credit by SARUNKORN K. · iPad v9</div>`;
+    </div></div><div class="lg-sig" aria-hidden="true">Credit by SARUNKORN K. · iPad v10</div>`;
   d.querySelector('[data-reg]').addEventListener('click', registerMember);
   setTimeout(() => { const u = d.querySelector('[name=u]'); u && u.focus({ preventScroll: true }); }, 50);
   d.querySelector('form').addEventListener('submit', e => {
@@ -3114,8 +3130,23 @@ function render() {
   m.className = UI.view === 'fill' ? 'wide' : '';
   m.innerHTML = fsBar() + (storageOK ? '' : '<div class="warn">เบราว์เซอร์นี้ไม่อนุญาตให้เก็บข้อมูล ข้อมูลจะหายเมื่อปิดหน้า กรุณาสำรองข้อมูลที่เมนูตั้งค่า</div>') + VIEWS[UI.view]();
   document.documentElement.style.setProperty('--navh', $('#nav').offsetHeight + 'px');
+  if (['base', 'templates'].includes(UI.view)) addFolds(m);
   if (UI.view === 'fill') { refreshPreview(); updateNext(); }
   if (UI.view === 'editor') edRender();
+}
+const FOLD = (() => { try { return JSON.parse(localStorage.getItem('arrest-fold') || '{}'); } catch (e) { return {}; } })();
+function addFolds(root) { // ปุ่มย่อ/ขยายแต่ละหัวข้อ (เหมือนปุ่ม − ของหน้าต่าง)
+  root.querySelectorAll('section.card').forEach(c => {
+    const head = c.querySelector(':scope > .head') || c.querySelector(':scope > h3'), h3 = head && (head.tagName === 'H3' ? head : head.querySelector('h3'));
+    if (!h3) return;
+    const key = UI.view + ':' + h3.textContent.trim();
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'foldbtn'; b.setAttribute('data-fold', key);
+    const sync = () => { const f = !!FOLD[key]; c.classList.toggle('fold', f); b.textContent = f ? '＋' : '－'; b.title = b.ariaLabel = f ? 'ขยายหัวข้อนี้' : 'ย่อหัวข้อนี้'; };
+    b.onclick = e => { e.stopPropagation(); FOLD[key] = !FOLD[key]; if (!FOLD[key]) delete FOLD[key]; try { localStorage.setItem('arrest-fold', JSON.stringify(FOLD)); } catch (x) { /* ข้าม */ } sync(); };
+    if (head.tagName === 'H3') { head.style.display = 'flex'; head.style.alignItems = 'center'; head.style.justifyContent = 'space-between'; head.appendChild(b); } else { head.insertBefore(b, head.firstChild); }
+    h3.style.cursor = 'pointer'; h3.onclick = () => b.click();
+    sync();
+  });
 }
 const go = v => { UI.view = v; render(); scrollTo(0, 0); };
 function focusField(name) {
@@ -3233,8 +3264,8 @@ const VIEWS = {
     <div class="row">${btn('tpl-new', '＋ สร้างแบบฟอร์มใหม่', 'gold')}${btn('tpl-import', 'นำเข้าแบบฟอร์ม', 'ghost')}${btn('tpl-restore', 'คืนแบบฟอร์มมาตรฐาน', 'ghost')}</div>
     ${[...DB.templates.filter(t => !t.addon), ...DB.templates.filter(t => t.addon)].map((t, i, arr) => (t.addon && !(arr[i - 1] || {}).addon ? '<div class="sep"><span>เอกสารต่อท้ายบันทึก (ใช้กับปุ่มมาตรา ๒๒ / ๒๓)</span></div>' : '') + `<div class="card item${t.addon ? ' addon' : ' rec'}"><div><b class="tn">${t.addon ? '' : `<i class="ti">${icon(tplIcon(t))}</i>`}${esc(t.name)}</b>${t.addon ? '<span class="tag">เอกสารต่อท้ายบันทึก (ใช้กับปุ่มมาตรา)</span>' : ''}<small>${t.fields.length} ช่องกรอก · ${t.blocks.length} ส่วน · รูป/กล่อง ${t.objects.length}</small></div>${t.addon ? '' : `<div class="tr">${[['tpl-icon', 'ไอคอน', 'ghost'], ['tpl-del', 'ลบ', 'ghost del']].map(b => btn(b[0], b[1], b[2], `data-id="${esc(t.id)}"`)).join('')}</div>`}<div class="row">${[['tpl-edit', 'แก้ไข', 'primary'], ['tpl-copy', 'คัดลอก', 'ghost'], ['tpl-export', 'ส่งออก', 'ghost'], ...(t.addon ? [['tpl-del', 'ลบ', 'ghost del']] : [])].map(b => btn(b[0], b[1], b[2], `data-id="${esc(t.id)}"`)).join('')}</div></div>`).join('')}
     <section class="card"><div class="head"><h3>เครื่องวัดปริมาณแอลกอฮอล์</h3>${btn('alc-add', '＋ เพิ่มเครื่อง', 'gold')}</div>
-    <p class="muted">ใช้เป็นตัวเลือก “เครื่องวัดปริมาณแอลกอฮอล์” ในบันทึกจับกุมเมา-ขับ (เฉพาะเครื่องที่อัปโหลดไว้ที่นี่) ชื่อ รุ่น และหมายเลขจะไปอยู่ในข้อความ “โดยทดสอบด้วยวิธีเป่าลมหายใจด้วยเครื่องตรวจวัด…” ของเนื้อหาอัตโนมัติ</p>
-    ${(DB.alcDevices || []).length ? `<ol class="people">${DB.alcDevices.map((d, i) => `<li><span><b>${esc(d.name)}</b><small>รุ่น ${esc(d.model || '-')} · หมายเลข ${esc(d.no)}${d.pdfName ? ' · ' + esc(d.pdfName) : ''}</small></span><span class="tools">${btn('alc-pdf', 'ดู PDF', 'icon', `data-i="${i}"`)}${btn('alc-edit', 'แก้ไข', 'icon', `data-i="${i}"`)}${btn('alc-del', '✕', 'icon del', `data-i="${i}" aria-label="ลบ"`)}</span></li>`).join('')}</ol>` : '<p class="muted">ยังไม่มีเครื่อง กด “เพิ่มเครื่อง” เพื่ออัปโหลด PDF</p>'}</section>`;
+    <p class="muted">ใช้เป็นตัวเลือก “เครื่องวัดปริมาณแอลกอฮอล์” ในบันทึกจับกุมเมา-ขับ (เฉพาะเครื่องที่อัปโหลดไว้ที่นี่) ถ้าแนบ PDF จะต่อท้ายบันทึกเป็นหน้าถัดไป ชื่อ รุ่น และหมายเลขจะไปอยู่ในข้อความ “โดยทดสอบด้วยวิธีเป่าลมหายใจด้วยเครื่องตรวจวัด…” ของเนื้อหาอัตโนมัติ</p>
+    ${(DB.alcDevices || []).length ? `<ol class="people">${DB.alcDevices.map((d, i) => `<li><span><b>${esc(d.name)}</b><small>รุ่น ${esc(d.model || '-')} · หมายเลข ${esc(d.no)}${d.pdfName ? ' · ' + esc(d.pdfName) : ''}</small></span><span class="tools">${d.pdfName || d.pg ? btn('alc-pdf', 'ดู PDF', 'icon', `data-i="${i}"`) : ''}${btn('alc-edit', 'แก้ไข', 'icon', `data-i="${i}"`)}${btn('alc-del', '✕', 'icon del', `data-i="${i}" aria-label="ลบ"`)}</span></li>`).join('')}</ol>` : '<p class="muted">ยังไม่มีเครื่อง กด “เพิ่มเครื่อง” (แนบไฟล์ PDF หรือไม่ก็ได้)</p>'}</section>`;
   },
   editor: () => editorShell(),
   settings() {
@@ -3293,14 +3324,14 @@ function sampleValues(t) {
   return v;
 }
 function fillSample(values, t) {
-  const alien = /alien/.test(t.id || '') || t.fields.some(f => f.n === 'สัญชาติ');
+  const alien = /alien/.test(t.id || '') || t.fields.some(f => f.n === 'หนังสือเดินทาง');
   const name = alien ? 'นายหม่อง จ่อ' : 'นายสมชาย ใจดี';
   const s = {
     'สถานที่บันทึก': 'สภ.เชียงแสน', 'เวลาจับกุม': '11:45', 'เวลาบันทึก': '13:30',
     'ชื่อผู้ถูกจับ': name, 'อายุ': alien ? '34' : '38',
     'ที่อยู่': alien ? '56 หมู่ที่ 3 ต.แม่สาย อ.แม่สาย จ.เชียงราย' : '123 หมู่ที่ 5 ต.เวียง อ.เชียงแสน จ.เชียงราย',
     'เลขประจำตัวประชาชน': alien ? '0000000000000' : '1579900123456',
-    'สัญชาติ': 'เมียนมา', 'หนังสือเดินทาง': '-', 'รูปพรรณ': 'ชาย ผิวคล้ำ สูงประมาณ 165 ซม. ผมสั้นสีดำ',
+    'สัญชาติ': alien ? 'เมียนมา' : 'ไทย', 'หนังสือเดินทาง': '-', 'รูปพรรณ': 'ชาย ผิวคล้ำ สูงประมาณ 165 ซม. ผมสั้นสีดำ',
     'ประเภทรถ': 'รถยนต์กระบะ', 'ยี่ห้อรถ': 'ISUZU', 'สีรถ': 'ขาว', 'ทะเบียนรถ': 'กข 1234',
     'เสพเมื่อ': 'ประมาณ 2 วันที่แล้ว',
     'เครื่องวัดปริมาณแอลกอฮอล์': 'Lion Alcolmeter | SD-๔๐๐ Touch | T30041', 'เวลาตรวจ': '11:55', 'ปริมาณแอลกอฮอล์': '95',
@@ -3383,7 +3414,7 @@ async function editAlc(i) {
       `<label class="lbl">ชื่อเครื่องตรวจวัด</label><input type="text" name="name" value="${esc(d.name)}" placeholder="เช่น Lion Alcolmeter">
       <label class="lbl">รุ่น</label><input type="text" name="model" value="${esc(d.model)}" placeholder="เช่น SD-400 Touch">
       <label class="lbl">หมายเลข</label><input type="text" name="no" value="${esc(d.no)}" placeholder="เช่น T30041">
-      <label class="lbl">ไฟล์ PDF${i == null ? '' : ' (เลือกใหม่ถ้าต้องการเปลี่ยน)'}</label><input type="file" name="pdf" accept="application/pdf,.pdf">${i != null && d0.pdfName ? `<div class="muted">ไฟล์เดิม: ${esc(d0.pdfName)}</div>` : ''}`,
+      <label class="lbl">ไฟล์ PDF (ไม่บังคับ${i == null || !d0.pdfName ? '' : ' · เลือกใหม่ถ้าต้องการเปลี่ยน'})</label><input type="file" name="pdf" accept="application/pdf,.pdf">${i != null && d0.pdfName ? `<div class="muted">ไฟล์เดิม: ${esc(d0.pdfName)}</div>` : ''}`,
       [{ label: 'ยกเลิก', value: false, cls: 'ghost' }, { label: 'บันทึก', value: true, cls: 'gold' }]);
     if (!r.value) return;
     const g = n => $('input[name=' + n + ']', r.body).value.trim().replace(/\s+/g, ' ').replace(/\|/g, '/');
@@ -3391,7 +3422,6 @@ async function editAlc(i) {
     d = { name, model, no };
     let err = '';
     if (!name || !no) err = 'กรุณากรอกชื่อเครื่องและหมายเลข';
-    else if (i == null && !file) err = 'กรุณาเลือกไฟล์ PDF';
     else if (DB.alcDevices.some((x, k) => k !== i && alcVal(x) === [name, model, no].join(' | '))) err = 'มีเครื่องนี้อยู่แล้ว';
     else if (file && !/pdf/i.test(file.type) && !/\.pdf$/i.test(file.name)) err = 'ต้องเป็นไฟล์ PDF เท่านั้น';
     else if (file && file.size > 15 * 1024 * 1024) err = 'ไฟล์ใหญ่เกิน 15 MB';
